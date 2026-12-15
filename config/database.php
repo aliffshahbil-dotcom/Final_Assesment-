@@ -1,4 +1,3 @@
-
 <?php
 
 $host = "localhost";
@@ -25,5 +24,3 @@ try {
 }
 
 ?>
-
-
