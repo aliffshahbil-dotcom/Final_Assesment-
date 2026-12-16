@@ -1,8 +1,8 @@
 <?php
-$servername = "sql306.infinityfree.com";
-$username = "if0_43709296";
+$host = "sql306.infinityfree.com";
 $dbname = "if0_43709296_swkroots";
-$password = "kata_laluan_database";
+$username = "if0_43709296";
+$password = "Nadisarawak123";
 
 //create connection
 $conn = new mysqli ($servername, $username, $dbname, $password);
