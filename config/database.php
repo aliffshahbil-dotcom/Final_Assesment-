@@ -1,10 +1,10 @@
 
 <?php
 
-$host = "localhost";
-$dbname = "nadi_sarawak";
-$username = "root";
-$password = "";
+$host = "sql306.infinityfree.com";
+$dbname = "if0_43709296_swkroots";
+$username = "if0_43709296";
+$password = "kata_laluan_database";
 
 try {
 
