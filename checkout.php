@@ -2,9 +2,14 @@
 session_start();
 require_once __DIR__ . '/config/database.php';
 
-if (empty($_SESSION['User_ID'])) {
-    header('Location: member2/login.php');
+if (empty($_SESSION['User_ID']) && empty($_SESSION['user_id'])) {
+    $_SESSION['redirect_after_login'] = 'checkout.php';
+    header('Location: member2/login.php?redirect=checkout.php');
     exit;
+}
+
+if (empty($_SESSION['User_ID']) && !empty($_SESSION['user_id'])) {
+    $_SESSION['User_ID'] = (int) $_SESSION['user_id'];
 }
 
 if (empty($_SESSION['csrf_token'])) {
