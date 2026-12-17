@@ -1,24 +1,15 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
+require_once __DIR__ . '/cart_functions.php';
+cartStartSession();
 
-$pageTitle =$pageTitle ?? 'Nadi Sarawak — Sarawak Handicraft Store';
-$activePage =$activePage ?? '';
+$pageTitle = $pageTitle ?? 'Nadi Sarawak — Sarawak Handicraft Store';
+$activePage = $activePage ?? '';
 
-if (empty($_SESSION['csrf_token'])) {$_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+$isLoggedIn = (getCurrentUserId() !== null);
+$userName = (string)($_SESSION['Full_name'] ?? $_SESSION['user_name'] ?? 'Member');
+$userRole = strtolower((string)($_SESSION['Role'] ?? $_SESSION['user_role'] ?? 'member'));
 
-$isLoggedIn = !empty($_SESSION['user_id']);
-$userName =$_SESSION['user_name'] ?? 'Member';
-$userRole =$_SESSION['user_role'] ?? 'member';
-
-$cartCount = 0;
-if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
-    foreach ($_SESSION['cart'] as$item) {
-        $cartCount += (int)($item['qty'] ?? 0);
-    }
-}
+$cartCount = getCartBadgeCount(isset($pdo) && $pdo instanceof PDO ? $pdo : null);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -96,7 +87,7 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
             </ul>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <a href="cart.php" class="btn btn-outline-light btn-sm">
+                <a href="cart.php" class="btn <?= $activePage === 'cart' ? 'btn-light text-dark fw-semibold' : 'btn-outline-light' ?> btn-sm">
                     Cart (<span id="navCartCount"><?= (int)$cartCount ?></span>)
                 </a>
 
@@ -104,14 +95,14 @@ if (!empty($_SESSION['cart']) && is_array($_SESSION['cart'])) {
                     <?php if ($userRole === 'admin'): ?>
                         <a href="admin/dashboard.php" class="btn btn-warning btn-sm text-dark fw-semibold">Admin</a>
                     <?php else: ?>
-                        <a href="profile.php" class="btn btn-outline-light btn-sm">
+                        <a href="member2/profile.php" class="btn btn-outline-light btn-sm">
                             <?= htmlspecialchars($userName, ENT_QUOTES, 'UTF-8') ?>
                         </a>
                     <?php endif; ?>
-                    <a href="logout.php" class="btn btn-light btn-sm text-dark">Logout</a>
+                    <a href="member2/logout.php" class="btn btn-light btn-sm text-dark">Logout</a>
                 <?php else: ?>
-                    <a href="login.php" class="btn btn-outline-light btn-sm">Login</a>
-                    <a href="register.php" class="btn btn-warning btn-sm text-dark fw-semibold">Register</a>
+                    <a href="member2/login.php" class="btn btn-outline-light btn-sm">Login</a>
+                    <a href="member2/register.php" class="btn btn-warning btn-sm text-dark fw-semibold">Register</a>
                 <?php endif; ?>
             </div>
         </div>

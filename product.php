@@ -87,7 +87,17 @@ require_once __DIR__ . '/includes/header.php';
                     </p>
 
                     <?php if ($isAvailable): ?>
-                        <form action="cart_action.php" method="post" class="row g-2 align-items-end">
+                        <?php
+                        $productFlash = $_SESSION['cart_flash'] ?? null;
+                        unset($_SESSION['cart_flash']);
+                        ?>
+                        <form id="addToCartForm"
+                              action="cart_action.php"
+                              method="post"
+                              class="row g-2 align-items-end"
+                              data-stock="<?= $stock ?>"
+                              data-max-orderable="<?= $maxOrderable ?>"
+                              novalidate>
                             <input type="hidden" name="csrf_token"
                                    value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                             <input type="hidden" name="action" value="add">
@@ -96,7 +106,7 @@ require_once __DIR__ . '/includes/header.php';
                             <div class="col-4 col-sm-3">
                                 <label for="qtyInput" class="form-label small fw-semibold">Quantity</label>
                                 <input type="number" id="qtyInput" name="quantity"
-                                       class="form-control" min="1" max="<?= $maxOrderable ?>" value="1" required>
+                                       class="form-control" min="1" max="<?= $maxOrderable ?>" step="1" value="1" required>
                             </div>
                             <div class="col-8 col-sm-5">
                                 <button type="submit" class="btn btn-sarawak w-100">
@@ -104,6 +114,18 @@ require_once __DIR__ . '/includes/header.php';
                                 </button>
                             </div>
                         </form>
+                        <?php if (is_array($productFlash) && !empty($productFlash['text'])): ?>
+                            <?php
+                            $pfType = in_array($productFlash['type'] ?? '', ['success', 'danger', 'warning', 'info'], true)
+                                ? $productFlash['type']
+                                : 'info';
+                            ?>
+                            <div id="addToCartFeedback" class="alert alert-<?= htmlspecialchars($pfType, ENT_QUOTES, 'UTF-8') ?> mt-3 mb-0 py-2 px-3 small">
+                                <?= htmlspecialchars((string)$productFlash['text'], ENT_QUOTES, 'UTF-8') ?>
+                            </div>
+                        <?php else: ?>
+                            <div id="addToCartFeedback" class="d-none"></div>
+                        <?php endif; ?>
                     <?php else: ?>
                         <button type="button" class="btn btn-secondary" disabled>
                             Unavailable
@@ -115,4 +137,5 @@ require_once __DIR__ . '/includes/header.php';
     <?php endif; ?>
 </div>
 
+<script src="assets/js/cart.js"></script>
 <?php require_once __DIR__ . '/includes/footer.php'; ?>

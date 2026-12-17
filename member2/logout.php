@@ -1,4 +1,3 @@
-
 <?php
 
 session_start();
@@ -26,7 +25,7 @@ if (ini_get("session.use_cookies")) {
 session_destroy();
 
 // Redirect member to login page
-header("Location: member2/login.php");
+header("Location: login.php");
 exit;
 
 ?>
