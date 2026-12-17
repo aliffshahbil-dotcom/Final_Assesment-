@@ -58,7 +58,6 @@ function handleProductImageUpload(array $file): array
         mkdir($uploadDir, 0755, true);
     }
 
-    // Rename safely on the server
     $newName = 'craft_' . bin2hex(random_bytes(8)) . '.' . $allowedMimes[$mime];$dest    = $uploadDir . '/' .$newName;
 
     if (!move_uploaded_file($file['tmp_name'],$dest)) {
