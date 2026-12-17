@@ -21,7 +21,6 @@ if (empty($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
     exit('Access denied. Administrators only.');
 }
 
-// Fallback if config/database.php uses a different PDO variable name
 $db = $pdo ?? ($conn ?? null);
 if (!$db instanceof PDO) {
     http_response_code(500);
