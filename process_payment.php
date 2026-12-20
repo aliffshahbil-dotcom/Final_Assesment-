@@ -60,7 +60,6 @@ try {
         ");
         $payStmt->execute([$orderId, $txnRef, $paymentMethod, $order['Total_Amount']]);
     } else {
-        // Restores deducted product stock automatically via updateOrderStatus()
         updateOrderStatus($pdo, $orderId, 'Failed', $userId, 'member');
 
         $payStmt = $pdo->prepare("
@@ -72,7 +71,6 @@ try {
 
     $pdo->commit();
 
-    // Send email confirmation AFTER commit so SMTP issues never roll back a paid order
     if ($outcome === 'success' && file_exists(__DIR__ . '/includes/mailer.php')) {
         require_once __DIR__ . '/includes/mailer.php';
         sendOrderConfirmationEmail($pdo, $orderId, $order['Email'], $order['Full_name'], $txnRef);
