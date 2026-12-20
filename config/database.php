@@ -1,10 +1,21 @@
 
 <?php
 
-$host = "sql306.infinityfree.com";
-$dbname = "if0_43709296_swkroots";
-$username = "if0_43709296";
-$password = "YOUR_DB_PASSWORD_HERE";
+// Load private database credentials
+$configFile = __DIR__ . '/database.credentials.php';
+
+if (!file_exists($configFile)) {
+    error_log('Database credentials file is missing.');
+    http_response_code(500);
+    die("A system error occurred. Please try again later.");
+}
+
+$config = require $configFile;
+
+$host = $config['host'];
+$dbname = $config['dbname'];
+$username = $config['username'];
+$password = $config['password'];
 
 try {
 
@@ -15,15 +26,12 @@ try {
     );
 
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
+
     error_log('DB connection failed: ' . $e->getMessage());
+
     http_response_code(500);
     die("A system error occurred. Please try again later.");
 }
-
-?>
-
-
