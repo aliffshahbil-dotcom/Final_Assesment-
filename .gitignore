@@ -1,7 +1,9 @@
 ﻿
+
 # Private configuration files
 /config/mail_config.php
 /config/database.local.php
+/config/database.credentials.php
 
 # Environment files
 .env
