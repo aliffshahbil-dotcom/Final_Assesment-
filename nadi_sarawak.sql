@@ -445,6 +445,28 @@ ALTER TABLE `payments`
 --
 ALTER TABLE `products`
   ADD CONSTRAINT `products_ibfk_1` FOREIGN KEY (`Category_ID`) REFERENCES `categories` (`Category_ID`);
+
+
+
+--
+-- Table structure for table `password_resets`
+--
+
+CREATE TABLE `password_resets` (
+  `Reset_ID` int(11) NOT NULL AUTO_INCREMENT,
+  `User_ID` int(11) NOT NULL,
+  `Token_Hash` char(64) NOT NULL,
+  `Expires_At` datetime NOT NULL,
+  `Used_At` datetime DEFAULT NULL,
+  `Created_At` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`Reset_ID`),
+  UNIQUE KEY `Token_Hash` (`Token_Hash`),
+  KEY `idx_password_reset_user` (`User_ID`),
+  CONSTRAINT `fk_password_reset_user`
+    FOREIGN KEY (`User_ID`) REFERENCES `user` (`User_ID`)
+    ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
