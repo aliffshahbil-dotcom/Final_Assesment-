@@ -85,5 +85,8 @@ try {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    die('Payment processing error: ' . htmlspecialchars($e->getMessage()));
+    error_log('Payment error: ' . $e->getMessage());
+    $_SESSION['checkout_error'] = 'Payment processing failed. Please try again.';
+    header('Location: checkout.php');
+    exit;
 }
