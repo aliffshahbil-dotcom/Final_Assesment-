@@ -19,9 +19,9 @@ try {
     $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-
-    die("Database connection failed: " . $e->getMessage());
-
+    error_log('DB connection failed: ' . $e->getMessage());
+    http_response_code(500);
+    die("A system error occurred. Please try again later.");
 }
 
 ?>
