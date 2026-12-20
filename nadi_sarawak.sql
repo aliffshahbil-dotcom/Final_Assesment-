@@ -2,10 +2,10 @@
 -- version 5.2.3
 -- https://www.phpmyadmin.net/
 --
--- Host: 127.0.0.1
--- Generation Time: Dec 01, 2026 at 11:41 AM
--- Server version: 10.11.19-MariaDB
--- PHP Version: 8.3.37
+-- Host: sql306.infinityfree.com
+-- Generation Time: Dec 20, 2026 at 05:50 AM
+-- Server version: 11.8.10-MariaDB
+-- PHP Version: 8.4.28
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,7 +18,7 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- Database: `nadi_sarawak`
+-- Database: `if0_43709296_swkroots`
 --
 
 -- --------------------------------------------------------
@@ -47,6 +47,13 @@ CREATE TABLE `carts` (
   `Created_At` datetime DEFAULT current_timestamp(),
   `Updated_At` datetime DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `carts`
+--
+
+INSERT INTO `carts` (`Carts_ID`, `User_ID`, `Created_At`, `Updated_At`) VALUES
+(1, 1, '2026-12-20 00:49:17', '2026-12-20 00:49:17');
 
 -- --------------------------------------------------------
 
@@ -95,9 +102,18 @@ CREATE TABLE `orders` (
   `User_ID` int(11) NOT NULL,
   `Order_Date` datetime DEFAULT current_timestamp(),
   `Total_Amount` decimal(10,2) NOT NULL,
+  `Subtotal` decimal(10,2) NOT NULL DEFAULT 0.00,
+  `Delivery_Fee` decimal(10,2) NOT NULL DEFAULT 0.00,
   `Order_Status` varchar(30) DEFAULT 'Pending',
   `Delivery_Address` varchar(200) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `orders`
+--
+
+INSERT INTO `orders` (`Order_ID`, `User_ID`, `Order_Date`, `Total_Amount`, `Subtotal`, `Delivery_Fee`, `Order_Status`, `Delivery_Address`) VALUES
+(1, 1, '2026-12-20 00:53:03', 60.00, 50.00, 10.00, 'Cancelled', 'LORONG MERDANG GAYAM KAMPUNG MERANEK MUARA TUANG BUNTAL SANTUBONG  SAMARIANG, 98677, Kuching, Sarawak');
 
 -- --------------------------------------------------------
 
@@ -114,6 +130,13 @@ CREATE TABLE `orders_item` (
   `Subtotal` decimal(10,2) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `orders_item`
+--
+
+INSERT INTO `orders_item` (`Order_Item_ID`, `Order_ID`, `Product_ID`, `Quantity`, `Unit_Price`, `Subtotal`) VALUES
+(1, 1, 20, 1, 50.00, 50.00);
+
 -- --------------------------------------------------------
 
 --
@@ -125,8 +148,18 @@ CREATE TABLE `order_status_history` (
   `Order_ID` int(11) NOT NULL,
   `Old_Status` varchar(30) DEFAULT NULL,
   `New_Status` varchar(30) DEFAULT NULL,
+  `Changed_By` int(11) DEFAULT NULL,
   `Change_At` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `order_status_history`
+--
+
+INSERT INTO `order_status_history` (`Order_Status_History_ID`, `Order_ID`, `Old_Status`, `New_Status`, `Changed_By`, `Change_At`) VALUES
+(1, 1, NULL, 'Pending Payment', 1, '2026-12-20 00:53:03'),
+(2, 1, 'Pending Payment', 'Confirmed', 1, '2026-12-20 00:53:16'),
+(3, 1, 'Confirmed', 'Cancelled', 1, '2026-12-20 01:05:36');
 
 -- --------------------------------------------------------
 
@@ -137,11 +170,19 @@ CREATE TABLE `order_status_history` (
 CREATE TABLE `payments` (
   `Payment_ID` int(11) NOT NULL,
   `Order_ID` int(11) NOT NULL,
+  `Transaction_Ref` varchar(50) DEFAULT NULL,
   `Payment_Method` varchar(50) DEFAULT NULL,
   `Amount` decimal(10,2) NOT NULL,
   `Payment_Status` varchar(30) DEFAULT NULL,
   `Payment_DATE` datetime DEFAULT current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `payments`
+--
+
+INSERT INTO `payments` (`Payment_ID`, `Order_ID`, `Transaction_Ref`, `Payment_Method`, `Amount`, `Payment_Status`, `Payment_DATE`) VALUES
+(1, 1, 'TXN-20261220-DC068D', 'FPX Online Banking', 60.00, 'Success', '2026-12-20 00:53:16');
 
 -- --------------------------------------------------------
 
@@ -204,6 +245,13 @@ CREATE TABLE `user` (
   `Password` varchar(255) NOT NULL,
   `Role` varchar(20) DEFAULT 'member'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `user`
+--
+
+INSERT INTO `user` (`User_ID`, `Full_name`, `Email`, `Contact_Number`, `Delivery_Address`, `Postcode`, `City`, `State`, `Password`, `Role`) VALUES
+(1, 'Atan Farhan', 'danishfarhan04@gmail.com', '0123234554', 'LORONG MERDANG GAYAM KAMPUNG MERANEK MUARA TUANG BUNTAL SANTUBONG  SAMARIANG', '98677', 'Kuching', 'Sarawak', '$2y$12$nfZalq/neHDHj7Kib5gKa.U9GZ.nEuTMjE8lSHtsTaI2gMYwSi5xO', 'member');
 
 --
 -- Indexes for dumped tables
@@ -294,13 +342,13 @@ ALTER TABLE `audit_logs`
 -- AUTO_INCREMENT for table `carts`
 --
 ALTER TABLE `carts`
-  MODIFY `Carts_ID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `Carts_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `carts_item`
 --
 ALTER TABLE `carts_item`
-  MODIFY `Carts_Item_ID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `Carts_Item_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `categories`
@@ -312,25 +360,25 @@ ALTER TABLE `categories`
 -- AUTO_INCREMENT for table `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `Order_ID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `Order_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `orders_item`
 --
 ALTER TABLE `orders_item`
-  MODIFY `Order_Item_ID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `Order_Item_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `order_status_history`
 --
 ALTER TABLE `order_status_history`
-  MODIFY `Order_Status_History_ID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `Order_Status_History_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT for table `payments`
 --
 ALTER TABLE `payments`
-  MODIFY `Payment_ID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `Payment_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- AUTO_INCREMENT for table `products`
@@ -342,7 +390,7 @@ ALTER TABLE `products`
 -- AUTO_INCREMENT for table `user`
 --
 ALTER TABLE `user`
-  MODIFY `User_ID` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `User_ID` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Constraints for dumped tables
