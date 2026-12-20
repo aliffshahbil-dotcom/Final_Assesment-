@@ -623,6 +623,7 @@ function mergeGuestCartToMember(PDO $pdo, $userId)
     ];
 }
 
+
 // Allow only safe internal pages when redirecting back from member2/login.php
 function getSafeLoginRedirect($target)
 {
@@ -634,5 +635,7 @@ function getSafeLoginRedirect($target)
     ];
 
     $key = trim((string)$target);
-    return $allowed[$key] ?? 'profile.php';
+
+    // Default destination after normal login
+    return $allowed[$key] ?? '../catalogue.php';
 }
