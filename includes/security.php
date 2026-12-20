@@ -1,7 +1,29 @@
 
 <?php
 
+// Configure session security before starting the session
 if (session_status() === PHP_SESSION_NONE) {
+
+    // Prevent PHP from accepting uninitialized session IDs
+    ini_set('session.use_strict_mode', '1');
+
+    // Prevent JavaScript from accessing the session cookie
+    ini_set('session.cookie_httponly', '1');
+
+    // Send cookies only over HTTPS when HTTPS is active
+    $isHttps = (
+        isset($_SERVER['HTTPS']) &&
+        $_SERVER['HTTPS'] !== 'off'
+    );
+
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path' => '/',
+        'secure' => $isHttps,
+        'httponly' => true,
+        'samesite' => 'Lax'
+    ]);
+
     session_start();
 }
 
@@ -41,4 +63,3 @@ function escapeOutput($value): string
         'UTF-8'
     );
 }
-
