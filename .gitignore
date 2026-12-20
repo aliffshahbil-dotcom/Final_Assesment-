@@ -1,1 +1,12 @@
-﻿config/mail_config.php
+﻿
+# Private configuration files
+/config/mail_config.php
+/config/database.local.php
+
+# Environment files
+.env
+.env.*
+
+# Temporary and sensitive files
+*.log
+
