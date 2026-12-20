@@ -140,7 +140,8 @@ foreach ($validatedLines as $line) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    $_SESSION['checkout_error'] = $e->getMessage();
+    error_log('Checkout error: ' . $e->getMessage());
+    $_SESSION['checkout_error'] = 'Checkout failed. Please verify your cart and try again.';
     header('Location: checkout.php');
     exit;
 }
