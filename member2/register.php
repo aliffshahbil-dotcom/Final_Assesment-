@@ -1,7 +1,10 @@
 
 <?php
-session_start();
 
+// Load shared security functions and start session
+require_once __DIR__ . '/../includes/security.php';
+
+// Connect to database
 require_once __DIR__ . '/../config/database.php';
 
 // Form messages
@@ -40,14 +43,24 @@ $states = [
 // Process registration form
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
-    // Get submitted values
+    // 1. Verify CSRF token before processing form data
+    if (!verifyCsrfToken()) {
+
+        http_response_code(403);
+        exit("Invalid security token. Please refresh the page and try again.");
+
+    }
+
+    // 2. Get submitted values
     $full_name = trim($_POST["full_name"] ?? "");
     $email = trim($_POST["email"] ?? "");
+
     $contact_number = preg_replace(
         '/[\s-]/',
         '',
         trim($_POST["contact_number"] ?? "")
     );
+
     $delivery_address = trim($_POST["delivery_address"] ?? "");
     $postcode = trim($_POST["postcode"] ?? "");
     $city = trim($_POST["city"] ?? "");
@@ -56,12 +69,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $password = $_POST["password"] ?? "";
     $confirm_password = $_POST["confirm_password"] ?? "";
 
-    // 1. Validate full name
+    // 3. Validate full name
     if (strlen($full_name) < 3 || strlen($full_name) > 100) {
         $errors[] = "Full name must contain between 3 and 100 characters.";
     }
 
-    // 2. Validate email
+    // 4. Validate email
     if (
         !filter_var($email, FILTER_VALIDATE_EMAIL) ||
         strlen($email) > 100
@@ -69,12 +82,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Please enter a valid email address.";
     }
 
-    // 3. Validate contact number
+    // 5. Validate contact number
     if (!preg_match('/^01[0-9]{8,9}$/', $contact_number)) {
         $errors[] = "Please enter a valid Malaysian mobile number.";
     }
 
-    // 4. Validate delivery address
+    // 6. Validate delivery address
     if (
         strlen($delivery_address) < 10 ||
         strlen($delivery_address) > 200
@@ -82,22 +95,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Delivery address must contain between 10 and 200 characters.";
     }
 
-    // 5. Validate postcode
+    // 7. Validate postcode
     if (!preg_match('/^[0-9]{5}$/', $postcode)) {
         $errors[] = "Postcode must contain exactly 5 digits.";
     }
 
-    // 6. Validate city
+    // 8. Validate city
     if (strlen($city) < 2 || strlen($city) > 50) {
         $errors[] = "Please enter a valid city.";
     }
 
-    // 7. Validate state
+    // 9. Validate state
     if (!in_array($state, $states, true)) {
         $errors[] = "Please select a valid state.";
     }
 
-    // 8. Validate password
+    // 10. Validate password
     if (
         strlen($password) < 10 ||
         strlen($password) > 64 ||
@@ -109,12 +122,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Password must contain 10-64 characters, including uppercase, lowercase, number and special character.";
     }
 
-    // 9. Confirm password
+    // 11. Confirm password
     if ($password !== $confirm_password) {
         $errors[] = "Passwords do not match.";
     }
 
-    // Check whether email already exists
+    // 12. Check whether email already exists
     if (empty($errors)) {
 
         try {
@@ -133,13 +146,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         } catch (PDOException $e) {
 
-            error_log($e->getMessage());
+            error_log("Registration email check error: " . $e->getMessage());
+
             $errors[] = "Unable to check your email. Please try again.";
 
         }
     }
 
-    // Register new member
+    // 13. Register new member
     if (empty($errors)) {
 
         try {
@@ -149,6 +163,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 $password,
                 PASSWORD_DEFAULT
             );
+
+            if ($hashedPassword === false) {
+                throw new RuntimeException("Password hashing failed.");
+            }
 
             // Insert member into existing database table
             $sql = "INSERT INTO user
@@ -189,7 +207,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             $success = "Registration successful! You can now log in.";
 
-            // Clear form after successful registration
+            // Clear form values after successful registration
             $full_name = "";
             $email = "";
             $contact_number = "";
@@ -198,14 +216,35 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $city = "";
             $state = "";
 
+            // Generate a new CSRF token for the next form submission
+            unset($_SESSION["csrf_token"]);
+
         } catch (PDOException $e) {
 
-            error_log($e->getMessage());
+            error_log("Registration database error: " . $e->getMessage());
+
+            $errors[] = "Registration failed. Please try again.";
+
+        } catch (RuntimeException $e) {
+
+            error_log("Registration security error: " . $e->getMessage());
+
             $errors[] = "Registration failed. Please try again.";
 
         }
     }
 }
+
+// HTML escaping helper
+function e($value): string
+{
+    return htmlspecialchars(
+        (string) $value,
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    );
+}
+
 ?>
 
 <!DOCTYPE html>
@@ -229,24 +268,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <!-- HEADER -->
     <header class="site-header">
 
-    <div class="logo-container">
+        <div class="logo-container">
 
-        <p class="welcome-text">WELCOME TO:</p>
+            <p class="welcome-text">WELCOME TO:</p>
 
-        <img
-            src="assets/images/logo.png"
-            alt="Nadi Sarawak Logo"
-            class="site-logo"
-        >
+            <img
+                src="assets/images/logo.png"
+                alt="Nadi Sarawak Logo"
+                class="site-logo"
+            >
 
-        <p class="site-tagline">
-            Discover the Heritage of Sarawak
-        </p>
+            <p class="site-tagline">
+                Discover the Heritage of Sarawak
+            </p>
 
-    </div>
+        </div>
 
-</header>
-
+    </header>
 
     <!-- REGISTRATION CONTENT -->
     <main class="register-container">
@@ -268,13 +306,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             </div>
 
-
             <!-- SUCCESS MESSAGE -->
             <?php if (!empty($success)): ?>
 
                 <div class="success-message">
 
-                    <?= htmlspecialchars($success) ?>
+                    <?= e($success) ?>
 
                     <br>
 
@@ -285,7 +322,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </div>
 
             <?php endif; ?>
-
 
             <!-- ERROR MESSAGE -->
             <?php if (!empty($errors)): ?>
@@ -299,7 +335,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <?php foreach ($errors as $error): ?>
 
                             <li>
-                                <?= htmlspecialchars($error) ?>
+                                <?= e($error) ?>
                             </li>
 
                         <?php endforeach; ?>
@@ -310,12 +346,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <?php endif; ?>
 
-
             <!-- REGISTRATION FORM -->
             <form method="POST" action="" id="registerForm">
 
-                <div class="form-grid">
+                <!-- CSRF SECURITY TOKEN -->
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= e(generateCsrfToken()) ?>"
+                >
 
+                <div class="form-grid">
 
                     <!-- FULL NAME -->
                     <div class="form-group full-width">
@@ -330,12 +371,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             name="full_name"
                             placeholder="Enter your full name"
                             maxlength="100"
-                            value="<?= htmlspecialchars($full_name) ?>"
+                            value="<?= e($full_name) ?>"
                             required
                         >
 
                     </div>
-
 
                     <!-- EMAIL -->
                     <div class="form-group">
@@ -350,12 +390,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             name="email"
                             placeholder="example@email.com"
                             maxlength="100"
-                            value="<?= htmlspecialchars($email) ?>"
+                            value="<?= e($email) ?>"
                             required
                         >
 
                     </div>
-
 
                     <!-- CONTACT NUMBER -->
                     <div class="form-group">
@@ -369,12 +408,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             id="contact_number"
                             name="contact_number"
                             placeholder="0123456789"
-                            value="<?= htmlspecialchars($contact_number) ?>"
+                            value="<?= e($contact_number) ?>"
                             required
                         >
 
                     </div>
-
 
                     <!-- DELIVERY ADDRESS -->
                     <div class="form-group full-width">
@@ -389,10 +427,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             placeholder="Enter your complete delivery address"
                             maxlength="200"
                             required
-                        ><?= htmlspecialchars($delivery_address) ?></textarea>
+                        ><?= e($delivery_address) ?></textarea>
 
                     </div>
-
 
                     <!-- POSTCODE -->
                     <div class="form-group">
@@ -408,12 +445,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             placeholder="93000"
                             maxlength="5"
                             pattern="[0-9]{5}"
-                            value="<?= htmlspecialchars($postcode) ?>"
+                            value="<?= e($postcode) ?>"
                             required
                         >
 
                     </div>
-
 
                     <!-- CITY -->
                     <div class="form-group">
@@ -428,12 +464,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             name="city"
                             placeholder="Kuching"
                             maxlength="50"
-                            value="<?= htmlspecialchars($city) ?>"
+                            value="<?= e($city) ?>"
                             required
                         >
 
                     </div>
-
 
                     <!-- STATE -->
                     <div class="form-group full-width">
@@ -451,11 +486,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             <?php foreach ($states as $stateOption): ?>
 
                                 <option
-                                    value="<?= htmlspecialchars($stateOption) ?>"
+                                    value="<?= e($stateOption) ?>"
                                     <?= ($state === $stateOption) ? "selected" : "" ?>
                                 >
 
-                                    <?= htmlspecialchars($stateOption) ?>
+                                    <?= e($stateOption) ?>
 
                                 </option>
 
@@ -464,7 +499,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         </select>
 
                     </div>
-
 
                     <!-- PASSWORD -->
                     <div class="form-group">
@@ -484,7 +518,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         >
 
                     </div>
-
 
                     <!-- CONFIRM PASSWORD -->
                     <div class="form-group">
@@ -507,7 +540,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 </div>
 
-
                 <!-- PASSWORD REQUIREMENTS -->
                 <p class="password-hint">
 
@@ -517,14 +549,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                 </p>
 
-
                 <!-- SUBMIT BUTTON -->
                 <button type="submit" class="register-button">
 
                     CREATE ACCOUNT
 
                 </button>
-
 
                 <!-- LOGIN LINK -->
                 <p class="login-link">
@@ -543,7 +573,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
     </main>
 
-
     <!-- FOOTER -->
     <footer class="site-footer">
 
@@ -553,7 +582,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         </p>
 
     </footer>
-
 
     <!-- JAVASCRIPT -->
     <script src="assets/js/validation.js"></script>
