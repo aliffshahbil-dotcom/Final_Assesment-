@@ -1,8 +1,13 @@
 <?php
 declare(strict_types=1);
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-if (empty($_SESSION['User_ID']) || ($_SESSION['role'] ?? '') !== 'admin') {
+$sessionUserId = $_SESSION['User_ID'] ?? $_SESSION['user_id'] ?? null;
+$sessionRole   = strtolower(trim((string) ($_SESSION['Role'] ?? $_SESSION['user_role'] ?? $_SESSION['role'] ?? '')));
+
+if (empty($sessionUserId) || $sessionRole !== 'admin') {
     http_response_code(403);
     header('Location: ../member2/login.php');
     exit;
@@ -120,7 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function addCell(tr, text, cls) {
         const td = document.createElement('td');
-        td.textContent = text;           // textContent prevents XSS
+        td.textContent = text;
         if (cls) td.className = cls;
         tr.appendChild(td);
     }
