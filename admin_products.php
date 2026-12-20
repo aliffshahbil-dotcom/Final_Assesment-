@@ -7,7 +7,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/order_functions.php';
-require_once __DIR__ . '/audit_helper.php';
+require_once __DIR__ . '/audit_help.php';
 
 $sessionUserId = $_SESSION['User_ID'] ?? $_SESSION['user_id'] ?? null;
 $sessionRole   = strtolower(trim((string) ($_SESSION['Role'] ?? $_SESSION['user_role'] ?? $_SESSION['role'] ?? '')));
