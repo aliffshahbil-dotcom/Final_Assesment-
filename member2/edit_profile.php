@@ -1,8 +1,21 @@
 
 <?php
-session_start();
 
+// Load shared security functions and start session
+require_once __DIR__ . '/../includes/security.php';
+
+// Connect to database
 require_once __DIR__ . '/../config/database.php';
+
+// HTML escaping helper
+function e($value): string
+{
+    return htmlspecialchars(
+        (string) $value,
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    );
+}
 
 // Only logged-in members can access this page
 if (!isset($_SESSION["User_ID"])) {
@@ -35,6 +48,7 @@ $states = [
 
 // Get the current member's information
 try {
+
     $stmt = $pdo->prepare(
         "SELECT User_ID, Full_name, Email, Contact_Number,
                 Delivery_Address, Postcode, City, State
@@ -49,17 +63,43 @@ try {
 
     $user = $stmt->fetch();
 
+    // If member no longer exists, destroy session
     if (!$user) {
+
         $_SESSION = [];
+
+        if (ini_get("session.use_cookies")) {
+
+            $params = session_get_cookie_params();
+
+            setcookie(
+                session_name(),
+                '',
+                [
+                    'expires' => time() - 42000,
+                    'path' => $params['path'],
+                    'domain' => $params['domain'],
+                    'secure' => $params['secure'],
+                    'httponly' => $params['httponly'],
+                    'samesite' => $params['samesite'] ?? 'Lax'
+                ]
+            );
+
+        }
+
         session_destroy();
 
-        header("Location: member2/login.php");
+        header("Location: login.php");
         exit;
     }
 
 } catch (PDOException $e) {
-    error_log($e->getMessage());
-    die("Unable to load your profile. Please try again later.");
+
+    error_log("Profile loading error: " . $e->getMessage());
+
+    http_response_code(500);
+    exit("Unable to load your profile. Please try again later.");
+
 }
 
 // Set initial form values
@@ -73,6 +113,15 @@ $state = $user["State"] ?? "";
 // Process profile update
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
+    // 1. Verify CSRF token before processing form
+    if (!verifyCsrfToken()) {
+
+        http_response_code(403);
+        exit("Invalid security token. Please refresh the page and try again.");
+
+    }
+
+    // 2. Get submitted values
     $full_name = trim($_POST["full_name"] ?? "");
 
     $contact_number = preg_replace(
@@ -86,17 +135,17 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $city = trim($_POST["city"] ?? "");
     $state = trim($_POST["state"] ?? "");
 
-    // Validate full name
+    // 3. Validate full name
     if (strlen($full_name) < 3 || strlen($full_name) > 100) {
         $errors[] = "Full name must contain between 3 and 100 characters.";
     }
 
-    // Validate contact number
+    // 4. Validate contact number
     if (!preg_match('/^01[0-9]{8,9}$/', $contact_number)) {
         $errors[] = "Please enter a valid Malaysian mobile number.";
     }
 
-    // Validate delivery address
+    // 5. Validate delivery address
     if (
         strlen($delivery_address) < 10 ||
         strlen($delivery_address) > 200
@@ -104,22 +153,22 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $errors[] = "Delivery address must contain between 10 and 200 characters.";
     }
 
-    // Validate postcode
+    // 6. Validate postcode
     if (!preg_match('/^[0-9]{5}$/', $postcode)) {
         $errors[] = "Postcode must contain exactly 5 digits.";
     }
 
-    // Validate city
+    // 7. Validate city
     if (strlen($city) < 2 || strlen($city) > 50) {
         $errors[] = "Please enter a valid city.";
     }
 
-    // Validate state
+    // 8. Validate state
     if (!in_array($state, $states, true)) {
         $errors[] = "Please select a valid state.";
     }
 
-    // Update database if there are no errors
+    // 9. Update database if there are no errors
     if (empty($errors)) {
 
         try {
@@ -145,31 +194,47 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 ":user_id" => $_SESSION["User_ID"]
             ]);
 
-            // Update the session name
+            // Update session name
             $_SESSION["Full_name"] = $full_name;
+
+            // Update local user information
+            $user["Full_name"] = $full_name;
+            $user["Contact_Number"] = $contact_number;
+            $user["Delivery_Address"] = $delivery_address;
+            $user["Postcode"] = $postcode;
+            $user["City"] = $city;
+            $user["State"] = $state;
 
             $success = "Your profile has been updated successfully!";
 
+            // Generate a new CSRF token
+            unset($_SESSION["csrf_token"]);
+
         } catch (PDOException $e) {
 
-            error_log($e->getMessage());
+            error_log("Profile update error: " . $e->getMessage());
+
             $errors[] = "Unable to update your profile. Please try again.";
 
         }
     }
 }
+
 ?>
 
 <!DOCTYPE html>
 <html lang="en">
 
 <head>
+
     <meta charset="UTF-8">
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Edit Profile | Nadi Sarawak</title>
 
     <link rel="stylesheet" href="assets/css/account.css">
+
 </head>
 
 <body>
@@ -210,14 +275,16 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         </div>
 
+        <!-- SUCCESS MESSAGE -->
         <?php if (!empty($success)): ?>
 
             <div class="success-message">
-                <?= htmlspecialchars($success) ?>
+                <?= e($success) ?>
             </div>
 
         <?php endif; ?>
 
+        <!-- ERROR MESSAGE -->
         <?php if (!empty($errors)): ?>
 
             <div class="error-message">
@@ -225,16 +292,28 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 <strong>Please correct the following errors:</strong>
 
                 <ul>
+
                     <?php foreach ($errors as $error): ?>
-                        <li><?= htmlspecialchars($error) ?></li>
+
+                        <li><?= e($error) ?></li>
+
                     <?php endforeach; ?>
+
                 </ul>
 
             </div>
 
         <?php endif; ?>
 
+        <!-- EDIT PROFILE FORM -->
         <form method="POST" action="">
+
+            <!-- CSRF SECURITY TOKEN -->
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= e(generateCsrfToken()) ?>"
+            >
 
             <div class="form-grid">
 
@@ -248,7 +327,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         id="full_name"
                         name="full_name"
                         maxlength="100"
-                        value="<?= htmlspecialchars($full_name) ?>"
+                        value="<?= e($full_name) ?>"
                         required
                     >
 
@@ -262,7 +341,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <input
                         type="email"
                         id="email"
-                        value="<?= htmlspecialchars($user["Email"]) ?>"
+                        value="<?= e($user["Email"]) ?>"
                         readonly
                     >
 
@@ -277,7 +356,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         type="tel"
                         id="contact_number"
                         name="contact_number"
-                        value="<?= htmlspecialchars($contact_number) ?>"
+                        value="<?= e($contact_number) ?>"
                         placeholder="0123456789"
                         required
                     >
@@ -294,7 +373,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         name="delivery_address"
                         maxlength="200"
                         required
-                    ><?= htmlspecialchars($delivery_address) ?></textarea>
+                    ><?= e($delivery_address) ?></textarea>
 
                 </div>
 
@@ -309,7 +388,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         name="postcode"
                         maxlength="5"
                         pattern="[0-9]{5}"
-                        value="<?= htmlspecialchars($postcode) ?>"
+                        value="<?= e($postcode) ?>"
                         required
                     >
 
@@ -325,7 +404,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         id="city"
                         name="city"
                         maxlength="50"
-                        value="<?= htmlspecialchars($city) ?>"
+                        value="<?= e($city) ?>"
                         required
                     >
 
@@ -343,10 +422,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <?php foreach ($states as $stateOption): ?>
 
                             <option
-                                value="<?= htmlspecialchars($stateOption) ?>"
+                                value="<?= e($stateOption) ?>"
                                 <?= ($state === $stateOption) ? "selected" : "" ?>
                             >
-                                <?= htmlspecialchars($stateOption) ?>
+
+                                <?= e($stateOption) ?>
+
                             </option>
 
                         <?php endforeach; ?>
