@@ -43,5 +43,8 @@ try {
     header("Location: receipt.php?order_id=" . $orderId);
     exit;
 } catch (Throwable $e) {
-    die('Cancellation failed: ' . htmlspecialchars($e->getMessage()));
+    error_log('Cancel order error: ' . $e->getMessage());
+    $_SESSION['order_error'] = 'Unable to cancel the order. Please try again.';
+    header('Location: member2/order_history.php');
+    exit;
 }
