@@ -1,4 +1,4 @@
-
+```php
 <?php
 
 // Start secure session and load required files
@@ -274,6 +274,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         required
                     >
 
+                    <!-- FORGOT PASSWORD LINK -->
+                    <div style="text-align: right; margin-top: 8px;">
+
+                        <a
+                            href="forgot_password.php"
+                            style="color: #007bff; text-decoration: none;"
+                        >
+                            Forgot Password?
+                        </a>
+
+                    </div>
+
                 </div>
 
             </div>
@@ -295,3 +307,4 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 </body>
 </html>
+```
