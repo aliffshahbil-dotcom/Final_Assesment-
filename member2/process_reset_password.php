@@ -40,10 +40,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 if (!verifyCsrfToken()) {
     showMessage('Request Failed', 'Your session has expired. Please try again.');
 }
-
-$token = $_POST['token'] ?? '';
-$password = $_POST['password'] ?? '';
-$confirmPassword = $_POST['confirm_password'] ?? '';
+if (
+    !isset($_POST['token'], $_POST['password'], $_POST['confirm_password']) ||
+    !is_string($_POST['token']) ||
+    !is_string($_POST['password']) ||
+    !is_string($_POST['confirm_password'])
+) 
+{
+    showMessage('Invalid Request', 'Please submit valid information.');
+}
 
 if (!preg_match('/^[a-f0-9]{64}$/', $token)) {
     showMessage('Invalid Link', 'Please request a new password reset link.');
