@@ -9,6 +9,12 @@ require_once __DIR__ . '/../config/mail_config.php';
 
 function sendOrderConfirmationEmail(PDO $pdo, int $orderId, string $toEmail, string $toName, string $txnRef): bool
 {
+    // Demo mode: skip email if SMTP credentials are not configured
+    if (empty(SMTP_USER) || empty(SMTP_PASS)) {
+        error_log('Email skipped — SMTP not configured (demo mode)');
+        return false;
+    }
+
     $stmt = $pdo->prepare("SELECT Subtotal, Delivery_Fee, Total_Amount, Delivery_Address, Order_Date FROM orders WHERE Order_ID = ?");
     $stmt->execute([$orderId]);
     $order = $stmt->fetch();
