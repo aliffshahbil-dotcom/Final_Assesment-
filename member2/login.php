@@ -15,7 +15,8 @@ $allowedRedirectKeys = [
     'checkout.php',
     'cart.php',
     'catalogue.php',
-    'profile.php'
+    'profile.php',
+    'index.php'
 ];
 
 // Save allowed redirect page if guest was sent here from another page
@@ -33,6 +34,7 @@ $pendingRedirect = (string)(
     ''
 );
 
+// Validate redirect destination
 if (!in_array($pendingRedirect, $allowedRedirectKeys, true)) {
     $pendingRedirect = '';
 }
@@ -125,8 +127,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             (int)$user["User_ID"]
                         );
 
-                        // Get the approved redirect destination
-                        $redirectUrl = getSafeLoginRedirect($pendingRedirect);
+                        // Redirect to the requested page,
+                        // or index.php by default
+                        $redirectUrl = getSafeLoginRedirect(
+                            $pendingRedirect !== ''
+                                ? $pendingRedirect
+                                : 'index.php'
+                        );
 
                         // Clear the saved redirect
                         unset($_SESSION['redirect_after_login']);
