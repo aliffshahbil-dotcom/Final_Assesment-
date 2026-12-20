@@ -12,7 +12,7 @@ $infoNotice = "";
 
 // Allowed pages for redirect after login
 $allowedRedirectKeys = [
-    'checkout.php',
+    'member5/checkout.php',
     'cart.php',
     'catalogue.php',
     'profile.php'
@@ -38,7 +38,7 @@ if (!in_array($pendingRedirect, $allowedRedirectKeys, true)) {
 }
 
 // Inform guest users when they are returning to checkout
-if ($pendingRedirect === 'checkout.php') {
+if ($pendingRedirect === 'member5/checkout.php') {
     $infoNotice = "Please log in to complete your checkout. Any items in your guest shopping cart will be transferred to your account automatically.";
 }
 

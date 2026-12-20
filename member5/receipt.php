@@ -1,9 +1,9 @@
 <?php
 session_start();
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../config/database.php';
 
 if (empty($_SESSION['User_ID'])) {
-    header('Location: member2/login.php');
+    header('Location: ../member2/login.php');
     exit;
 }
 
@@ -115,7 +115,7 @@ $items = $itemsStmt->fetchAll();
             </table>
 
             <div class="d-flex justify-content-between align-items-center mt-4 d-print-none">
-                <a href="member2/order_history.php" class="btn btn-outline-secondary">Back to Order History</a>
+                <a href="../member2/order_history.php" class="btn btn-outline-secondary">Back to Order History</a>
                 <div class="d-flex gap-2">
                     <?php if (in_array($order['Order_Status'], ['Pending Payment', 'Confirmed'], true)): ?>
                         <form action="cancel_order.php" method="POST" onsubmit="return confirm('Cancel this order and restore stock?');" class="d-inline">

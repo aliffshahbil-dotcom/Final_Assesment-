@@ -1,10 +1,10 @@
 <?php
 session_start();
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/includes/order_functions.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['User_ID'])) {
-    header('Location: member2/login.php');
+    header('Location: ../member2/login.php');
     exit;
 }
 
@@ -45,6 +45,6 @@ try {
 } catch (Throwable $e) {
     error_log('Cancel order error: ' . $e->getMessage());
     $_SESSION['order_error'] = 'Unable to cancel the order. Please try again.';
-    header('Location: member2/order_history.php');
+    header('Location: ../member2/order_history.php');
     exit;
 }

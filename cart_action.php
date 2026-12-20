@@ -47,12 +47,12 @@ if ($action === 'checkout') {
         }
 
         if (getCurrentUserId() === null) {
-            $_SESSION['redirect_after_login'] = 'checkout.php';
-            header('Location: member2/login.php?redirect=checkout.php');
+            $_SESSION['redirect_after_login'] = 'member5/checkout.php';
+            header('Location: member2/login.php?redirect=member5/checkout.php');
             exit;
         }
 
-        header('Location: checkout.php');
+        header('Location: member5/checkout.php');
         exit;
     } catch (Throwable $e) {
         error_log('Checkout redirect error: ' . $e->getMessage());

@@ -1,9 +1,9 @@
 <?php
 session_start();
-require_once __DIR__ . '/config/database.php';
+require_once __DIR__ . '/../config/database.php';
 
 if (empty($_SESSION['User_ID'])) {
-    header('Location: member2/login.php');
+    header('Location: ../member2/login.php');
     exit;
 }
 

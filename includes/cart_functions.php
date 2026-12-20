@@ -627,7 +627,7 @@ function mergeGuestCartToMember(PDO $pdo, $userId)
 function getSafeLoginRedirect($target)
 {
     $allowed = [
-        'checkout.php' => '../checkout.php',
+        'member5/checkout.php' => '../member5/checkout.php',
         'cart.php' => '../cart.php',
         'catalogue.php' => '../catalogue.php',
         'profile.php' => 'profile.php',

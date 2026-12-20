@@ -202,7 +202,7 @@ try {
    <!-- VIEW ORDER DETAILS -->
 
                         <a
-                            href="../receipt.php?order_id=<?= (int) $order['Order_ID'] ?>"
+                            href="../member5/receipt.php?order_id=<?= (int) $order['Order_ID'] ?>"
                             class="view-order-link"
                         >
                             VIEW RECEIPT &amp; DETAILS
