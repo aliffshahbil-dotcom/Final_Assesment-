@@ -240,23 +240,23 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <body>
 
 <header class="site-header">
-
     <div class="logo-container">
-
         <p class="welcome-text">WELCOME TO:</p>
-
         <img
             src="assets/images/logo.png"
             alt="Nadi Sarawak Logo"
             class="site-logo"
         >
-
         <p class="site-tagline">
             Discover the Heritage of Sarawak
         </p>
-
     </div>
 
+    <p class="member-nav-link">
+        <a href="/index.php">Home</a>
+        <a href="/catalogue.php">Catalogue</a>
+        <a href="/cart.php">Cart</a>
+    </p>
 </header>
 
 <main class="register-container">
